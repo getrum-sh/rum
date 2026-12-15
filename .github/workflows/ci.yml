@@ -68,20 +68,28 @@ jobs:
           - arch: aarch64
             runner: ubuntu-24.04-arm
     steps:
-      - name: Install toolchain
-        run: dnf install -y gcc rpm-devel git tar rpm-build rpm-sign gnupg2 createrepo_c python3
+      - name: Install system packages
+        run: dnf install -y bash /usr/bin/curl gcc rpm-devel git tar rpm-build rpm-sign gnupg2 createrepo_c python3
 
       - uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
-
-      - name: Build rum
-        run: cargo build --release --bin rum
+      - name: Install stable Rust and build rum
+        env:
+          CARGO_HOME: /opt/rum-ci/cargo
+          RUSTUP_HOME: /opt/rum-ci/rustup
+        run: |
+          set -eu
+          installer=$(mktemp)
+          trap 'rm -f "$installer"' EXIT
+          curl --proto '=https' --tlsv1.2 --retry 3 --retry-connrefused -fsSL https://sh.rustup.rs -o "$installer"
+          sh "$installer" -y --profile minimal --default-toolchain stable --no-modify-path
+          "$CARGO_HOME/bin/cargo" --version
+          "$CARGO_HOME/bin/cargo" build --locked --release --bin rum
 
       - name: Coexistence / idempotency test
-        run: RUM=./target/release/rum bash tests/integration/coexistence.sh
+        run: RUM=./target/release/rum /bin/bash tests/integration/coexistence.sh
 
       - name: Erase-aware resolution and RPM signing tests
         env:
           RUM_REQUIRE_SIGNING_TEST: '1'
-        run: RUM=./target/release/rum bash tests/integration/erase.sh
+        run: RUM=./target/release/rum /bin/bash tests/integration/erase.sh
