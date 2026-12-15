@@ -52,6 +52,7 @@ pub struct Resolution {
     /// repo id -> base URL, and repo id -> HTTP client, for fetching.
     base_urls: HashMap<String, String>,
     clients: HashMap<String, Http>,
+    signature_repos: HashSet<String>,
     /// Indices into `packages`, in resolved order.
     pub ids: Vec<usize>,
     /// Installed packages to ERASE as part of this transaction, as
@@ -67,6 +68,7 @@ impl Resolution {
             packages: Vec::new(),
             base_urls: HashMap::new(),
             clients: HashMap::new(),
+            signature_repos: HashSet::new(),
             ids: Vec::new(),
             erases: Vec::new(),
         }
@@ -98,6 +100,7 @@ impl Resolution {
 /// The result of downloading a resolved package set.
 pub struct Fetched {
     pub files: Vec<PathBuf>,
+    pub signature_files: Vec<PathBuf>,
     pub total_bytes: u64,
     pub elapsed: std::time::Duration,
 }
@@ -766,6 +769,7 @@ fn resolve_internal_synced(
         packages: packages_out,
         base_urls: synced.base_urls,
         clients: synced.clients,
+        signature_repos: synced.signature_repos,
         ids,
         erases,
     })
@@ -1200,6 +1204,9 @@ pub fn fetch(resolution: &Resolution, destdir: &Path) -> anyhow::Result<Fetched>
         .map_err(|e| anyhow::anyhow!("cannot create {}: {e}", destdir.display()))?;
 
     let mut jobs: Vec<Job> = Vec::new();
+    let mut files = Vec::new();
+    let mut signature_files = Vec::new();
+    let mut destinations = HashSet::new();
     for &i in &resolution.ids {
         let p = &resolution.packages[i];
         let base = resolution
@@ -1213,9 +1220,20 @@ pub fn fetch(resolution: &Resolution, destdir: &Path) -> anyhow::Result<Fetched>
                 p.repo_id
             );
         }
+        let dest = destdir.join(basename(&p.location));
+        if !destinations.insert(dest.clone()) {
+            anyhow::bail!(
+                "multiple packages resolve to the same download path: {}",
+                dest.display()
+            );
+        }
+        if resolution.signature_repos.contains(&p.repo_id) {
+            signature_files.push(dest.clone());
+        }
+        files.push(dest.clone());
         jobs.push(Job {
             url: join_url(&base, &p.location),
-            dest: destdir.join(basename(&p.location)),
+            dest,
             checksum: p.checksum.clone(),
             nevra: p.nevra(),
             repo_id: p.repo_id.clone(),
@@ -1240,15 +1258,9 @@ pub fn fetch(resolution: &Resolution, destdir: &Path) -> anyhow::Result<Fetched>
         anyhow::bail!("{} package(s) failed to download", failures.len());
     }
 
-    // Return files preserving the deterministic resolution order.
-    let files: Vec<PathBuf> = resolution
-        .ids
-        .iter()
-        .map(|&i| destdir.join(basename(&resolution.packages[i].location)))
-        .collect();
-
     Ok(Fetched {
         files,
+        signature_files,
         total_bytes,
         elapsed,
     })
@@ -1387,9 +1399,7 @@ fn levenshtein_close(a: &str, b: &str) -> bool {
         curr[0] = i + 1;
         for (j, cb) in b.chars().enumerate() {
             let cost = if ca == cb { 0 } else { 1 };
-            curr[j + 1] = (prev[j + 1] + 1)
-                .min(curr[j] + 1)
-                .min(prev[j] + cost);
+            curr[j + 1] = (prev[j + 1] + 1).min(curr[j] + 1).min(prev[j] + cost);
         }
         prev.clone_from_slice(&curr);
     }

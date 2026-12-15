@@ -1,10 +1,9 @@
 name: CI
 
-# Test on every push to a feature branch and on PRs targeting main.
+# Test pushes, including main, and pull requests targeting main.
 on:
   push:
-    branches-ignore:
-      - main
+    branches: ['**']
   pull_request:
     branches:
       - main
@@ -70,9 +69,11 @@ jobs:
             runner: ubuntu-24.04-arm
     steps:
       - name: Install toolchain
-        run: dnf install -y gcc rpm-devel cargo rust git tar rpm-build createrepo_c python3
+        run: dnf install -y gcc rpm-devel git tar rpm-build rpm-sign gnupg2 createrepo_c python3
 
       - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
 
       - name: Build rum
         run: cargo build --release --bin rum
@@ -80,5 +81,7 @@ jobs:
       - name: Coexistence / idempotency test
         run: RUM=./target/release/rum bash tests/integration/coexistence.sh
 
-      - name: Erase-aware scoped-present resolution test
+      - name: Erase-aware resolution and RPM signing tests
+        env:
+          RUM_REQUIRE_SIGNING_TEST: '1'
         run: RUM=./target/release/rum bash tests/integration/erase.sh

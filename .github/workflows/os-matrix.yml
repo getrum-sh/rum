@@ -41,7 +41,10 @@ jobs:
           retry() { for i in 1 2 3; do "$@" && return 0; echo "attempt $i failed; retrying in 15s"; sleep 15; done; return 1; }
           # curl-minimal ships in the base images; add build deps. --allowerasing
           # avoids the curl/curl-minimal conflict some images hit.
-          retry dnf install -y --allowerasing gcc rpm-devel git tar gzip which findutils diffutils rpm-build createrepo_c python3
+          retry dnf install -y --allowerasing gcc rpm-devel git tar gzip which findutils diffutils rpm-build rpm-sign gnupg2 createrepo_c python3
+          if ! command -v gpg-agent >/dev/null && rpm -q gnupg2-minimal >/dev/null; then
+            retry dnf swap -y gnupg2-minimal gnupg2-full
+          fi
           # Use rustup for a uniform, MSRV-satisfying toolchain across distros
           # whose packaged rust may lag rum's MSRV.
           retry sh -c "curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable"
@@ -75,31 +78,27 @@ jobs:
         continue-on-error: ${{ matrix.image == 'amazonlinux:2023' }}
         run: RUM=target/release/rum bash tests/integration/coexistence.sh
 
-      - name: Erase-aware scoped-present resolution test
+      - name: Erase-aware resolution and RPM signing tests
         continue-on-error: ${{ matrix.image == 'amazonlinux:2023' }}
+        env:
+          RUM_REQUIRE_SIGNING_TEST: '1'
         run: RUM=target/release/rum bash tests/integration/erase.sh
 
-      - name: Benchmark rum vs dnf (informational)
+      - name: Compare metadata workflows (informational)
+        continue-on-error: true
+        shell: bash
+        env:
+          RUM: target/release/rum
+          RUNS: '1'
+          BENCH_LOGDIR: benchmark-output
         run: |
-          RUM=target/release/rum
-          t() { s=$(date +%s.%N); "$@" >/dev/null 2>&1 || true; e=$(date +%s.%N); awk "BEGIN{printf \"%.2f\", $e-$s}"; }
+          set -o pipefail
+          bash tests/integration/bench.sh | tee -a "$GITHUB_STEP_SUMMARY"
 
-          # Cold metadata refresh.
-          dnf clean all >/dev/null 2>&1 || true; $RUM clean all >/dev/null 2>&1 || true
-          dnf_mc=$(t dnf makecache)
-          $RUM clean all >/dev/null 2>&1 || true
-          rum_mc=$(t $RUM makecache)
-
-          # Warm listing of available packages.
-          dnf_ls=$(t dnf list --available)
-          rum_ls=$(t $RUM list available)
-
-          {
-            echo "### ${{ matrix.image }} (${{ matrix.platform.arch }})"
-            echo "rpm $(rpm --version | awk '{print $3}'), backend=$(rpm -E %{_db_backend})"
-            echo ""
-            echo "| Operation | dnf (s) | rum (s) |"
-            echo "|---|---:|---:|"
-            echo "| makecache (cold) | ${dnf_mc} | ${rum_mc} |"
-            echo "| list available (warm) | ${dnf_ls} | ${rum_ls} |"
-          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload benchmark evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ strategy.job-index }}
+          path: benchmark-output/
+          if-no-files-found: ignore

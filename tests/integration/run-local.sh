@@ -136,7 +136,7 @@ while IFS= read -r line; do
   fi
 
   blog="$LOGDIR/${name}.bench.log"
-  run_on "$kind" "$name" "$BENCH" "$blog" >/dev/null 2>&1
+  run_on "$kind" "$name" "$BENCH" "$blog" >/dev/null 2>&1; brc=$?
   mc="$(grep '^BENCH makecache' "$blog" 2>/dev/null | sed -E 's/.*dnf=([^ ]+) rum=([^ ]+) speedup=([^ ]+)/\1->\2 (\3)/' | head -1)"
   ls="$(grep '^BENCH list-available' "$blog" 2>/dev/null | sed -E 's/.*dnf=([^ ]+) rum=([^ ]+) speedup=([^ ]+)/\1->\2 (\3)/' | head -1)"
   # A container that exited mid-run (PID 1 ended, or docker stopped it) yields an
@@ -146,6 +146,8 @@ while IFS= read -r line; do
   elif [ -z "$mc" ] && [ "$kind" = docker ] \
        && ! docker ps --format '{{.Names}}' 2>/dev/null | grep -qx "$name"; then
     mc="container down"; ls="-"
+  elif [ "$brc" -ne 0 ]; then
+    mc="FAIL:rc$brc"; ls="-"; overall=1
   fi
   printf '%-26s %-24s %-28s %s\n' "$disp" "$reg" "${mc:-n/a}" "${ls:-n/a}"
 done < "$TARGETS_FILE"

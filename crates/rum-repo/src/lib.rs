@@ -47,6 +47,8 @@ pub enum RepoError {
     NoMirrors(String),
     #[error("all mirrors failed for repo `{0}`")]
     AllMirrorsFailed(String),
+    #[error("repo `{0}` requires signed metadata (repo_gpgcheck=1); use DNF for this repo")]
+    SignedMetadataUnsupported(String),
     #[error("repo `{repo}` has no `primary` metadata in repomd.xml")]
     NoPrimary { repo: String },
     #[error("checksum mismatch for {file} in repo `{repo}`")]
@@ -205,6 +207,9 @@ impl SyncOptions {
 
 /// Sync a single repository, returning its available packages.
 pub fn sync_repo(repo: &Repo, opts: &SyncOptions) -> Result<RepoMetadata, RepoError> {
+    if repo.repo_gpgcheck {
+        return Err(RepoError::SignedMetadataUnsupported(repo.id.clone()));
+    }
     let dir = opts.cachedir.join(&repo.id);
     let repomd_path = dir.join("repomd.xml");
     // Parsed-metadata cache: the primary.xml parsed into AvailablePackages and
@@ -374,6 +379,9 @@ pub fn load_filelists(
     opts: &SyncOptions,
     wanted: &std::collections::HashSet<String>,
 ) -> Result<Vec<(String, Vec<String>)>, RepoError> {
+    if repo.repo_gpgcheck {
+        return Err(RepoError::SignedMetadataUnsupported(repo.id.clone()));
+    }
     let dir = opts.cachedir.join(&repo.id);
     let repomd_bytes = read_file(&dir.join("repomd.xml"))?;
     let md = RepoMd::parse(&String::from_utf8_lossy(&repomd_bytes))?;

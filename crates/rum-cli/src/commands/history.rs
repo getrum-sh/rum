@@ -57,9 +57,10 @@ pub fn run_info(id: Option<u64>) -> anyhow::Result<()> {
     }
 
     let record = match id {
-        Some(target_id) => records.iter().find(|r| r.id == target_id).ok_or_else(|| {
-            anyhow::anyhow!("transaction ID {target_id} not found in history")
-        })?,
+        Some(target_id) => records
+            .iter()
+            .find(|r| r.id == target_id)
+            .ok_or_else(|| anyhow::anyhow!("transaction ID {target_id} not found in history"))?,
         None => records.last().unwrap(),
     };
 

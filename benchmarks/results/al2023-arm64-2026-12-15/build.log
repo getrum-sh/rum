@@ -1,0 +1,327 @@
+
+[1-rum]
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.144kB
+
+Step 1/6 : ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+Step 2/6 : FROM ${BASE_IMAGE}
+ ---> 3e7b0ffe7af4
+Step 3/6 : ARG BENCH_PACKAGE=jq
+ ---> Running in 4f52634e0165
+ ---> Removed intermediate container 4f52634e0165
+ ---> 112005239e14
+Step 4/6 : ARG PACKAGE_MANAGER=dnf
+ ---> Running in 7651aa68c4b9
+ ---> Removed intermediate container 7651aa68c4b9
+ ---> d0ea6206d9d4
+Step 5/6 : ARG RUM_VERSION=v0.1.0.11
+ ---> Running in 99a492186842
+ ---> Removed intermediate container 99a492186842
+ ---> b24aaf792647
+Step 6/6 : RUN case "$PACKAGE_MANAGER" in       dnf) dnf -y install "$BENCH_PACKAGE" ;;       rum) curl -fsSLo /tmp/rum-install.sh https://raw.githubusercontent.com/getrum-sh/rum/a7a6d8f451b06fc292af126d1424492c21aa1b23/scripts/install.sh            && RUM_VERSION="$RUM_VERSION" sh /tmp/rum-install.sh            && rm /tmp/rum-install.sh            && rum -y install "$BENCH_PACKAGE" ;;       *) exit 2 ;;     esac
+ ---> Running in e88beecbefe7
+rum-install: arch=aarch64 era=el9; resolving release...
+rum-install: release is v0.1.0.11
+rum-install: downloading rum-0.1.0-aarch64-el9
+rum-install: checksum OK
+rum-install: verified rum 0.1.0 (v0.1.0.11)
+rum-install: successfully installed to /usr/local/bin/rum
+
+Installing 2 package(s):
+  + jq-1.8.1-60.amzn2023.aarch64
+  + oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64
+
+Total download size: 421.2 KiB
+✔ Complete!
+ ---> Removed intermediate container e88beecbefe7
+ ---> aa36e479550b
+Successfully built aa36e479550b
+Successfully tagged rum-bench-5383:rum
+
+[1-dnf]
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.144kB
+
+Step 1/6 : ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+Step 2/6 : FROM ${BASE_IMAGE}
+ ---> 3e7b0ffe7af4
+Step 3/6 : ARG BENCH_PACKAGE=jq
+ ---> Running in 5dad88adffe9
+ ---> Removed intermediate container 5dad88adffe9
+ ---> 641f6ccb202d
+Step 4/6 : ARG PACKAGE_MANAGER=dnf
+ ---> Running in dbcd7d3b6949
+ ---> Removed intermediate container dbcd7d3b6949
+ ---> b6ac4a795124
+Step 5/6 : ARG RUM_VERSION=v0.1.0.11
+ ---> Running in c4d86bc819c4
+ ---> Removed intermediate container c4d86bc819c4
+ ---> dcbc698d1430
+Step 6/6 : RUN case "$PACKAGE_MANAGER" in       dnf) dnf -y install "$BENCH_PACKAGE" ;;       rum) curl -fsSLo /tmp/rum-install.sh https://raw.githubusercontent.com/getrum-sh/rum/a7a6d8f451b06fc292af126d1424492c21aa1b23/scripts/install.sh            && RUM_VERSION="$RUM_VERSION" sh /tmp/rum-install.sh            && rm /tmp/rum-install.sh            && rum -y install "$BENCH_PACKAGE" ;;       *) exit 2 ;;     esac
+ ---> Running in 24789537367c
+Amazon Linux 2023 repository                     52 MB/s |  93 MB     00:01
+Last metadata expiration check: 0:00:12 ago on Tue Dec 15 11:31:10 2026.
+Dependencies resolved.
+================================================================================
+ Package        Architecture Version                     Repository        Size
+================================================================================
+Installing:
+ jq             aarch64      1.8.1-60.amzn2023           amazonlinux      208 k
+Installing dependencies:
+ oniguruma      aarch64      6.9.7.1-1.amzn2023.0.2      amazonlinux      213 k
+
+Transaction Summary
+================================================================================
+Install  2 Packages
+
+Total download size: 421 k
+Installed size: 1.5 M
+Downloading Packages:
+(1/2): jq-1.8.1-60.amzn2023.aarch64.rpm         1.6 MB/s | 208 kB     00:00
+(2/2): oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64 1.8 MB/s | 213 kB     00:00
+--------------------------------------------------------------------------------
+Total                                           623 kB/s | 421 kB     00:00
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1
+  Installing       : oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64               1/2
+  Installing       : jq-1.8.1-60.amzn2023.aarch64                           2/2
+  Running scriptlet: jq-1.8.1-60.amzn2023.aarch64                           2/2
+  Verifying        : jq-1.8.1-60.amzn2023.aarch64                           1/2
+  Verifying        : oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64               2/2
+
+Installed:
+  jq-1.8.1-60.amzn2023.aarch64     oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64
+
+Complete!
+ ---> Removed intermediate container 24789537367c
+ ---> 2a620def8813
+Successfully built 2a620def8813
+Successfully tagged rum-bench-5383:dnf
+
+[2-rum]
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.144kB
+
+Step 1/6 : ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+Step 2/6 : FROM ${BASE_IMAGE}
+ ---> 3e7b0ffe7af4
+Step 3/6 : ARG BENCH_PACKAGE=jq
+ ---> Running in f526ea7a7dd0
+ ---> Removed intermediate container f526ea7a7dd0
+ ---> be9d8937275b
+Step 4/6 : ARG PACKAGE_MANAGER=dnf
+ ---> Running in ef2720334ad7
+ ---> Removed intermediate container ef2720334ad7
+ ---> 68d7dadc90e0
+Step 5/6 : ARG RUM_VERSION=v0.1.0.11
+ ---> Running in 1dfa5520de7b
+ ---> Removed intermediate container 1dfa5520de7b
+ ---> c68f9ca80f34
+Step 6/6 : RUN case "$PACKAGE_MANAGER" in       dnf) dnf -y install "$BENCH_PACKAGE" ;;       rum) curl -fsSLo /tmp/rum-install.sh https://raw.githubusercontent.com/getrum-sh/rum/a7a6d8f451b06fc292af126d1424492c21aa1b23/scripts/install.sh            && RUM_VERSION="$RUM_VERSION" sh /tmp/rum-install.sh            && rm /tmp/rum-install.sh            && rum -y install "$BENCH_PACKAGE" ;;       *) exit 2 ;;     esac
+ ---> Running in 2c0fa9be7ce2
+rum-install: arch=aarch64 era=el9; resolving release...
+rum-install: release is v0.1.0.11
+rum-install: downloading rum-0.1.0-aarch64-el9
+rum-install: checksum OK
+rum-install: verified rum 0.1.0 (v0.1.0.11)
+rum-install: successfully installed to /usr/local/bin/rum
+
+Installing 2 package(s):
+  + jq-1.8.1-60.amzn2023.aarch64
+  + oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64
+
+Total download size: 421.2 KiB
+✔ Complete!
+ ---> Removed intermediate container 2c0fa9be7ce2
+ ---> 23821ce64eca
+Successfully built 23821ce64eca
+Successfully tagged rum-bench-5383:rum
+
+[2-dnf]
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.144kB
+
+Step 1/6 : ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+Step 2/6 : FROM ${BASE_IMAGE}
+ ---> 3e7b0ffe7af4
+Step 3/6 : ARG BENCH_PACKAGE=jq
+ ---> Running in 67248e5a80b3
+ ---> Removed intermediate container 67248e5a80b3
+ ---> 745f0b513f6d
+Step 4/6 : ARG PACKAGE_MANAGER=dnf
+ ---> Running in c4b44af87c22
+ ---> Removed intermediate container c4b44af87c22
+ ---> 90076dcdce78
+Step 5/6 : ARG RUM_VERSION=v0.1.0.11
+ ---> Running in 6c246840497b
+ ---> Removed intermediate container 6c246840497b
+ ---> 3116475e4506
+Step 6/6 : RUN case "$PACKAGE_MANAGER" in       dnf) dnf -y install "$BENCH_PACKAGE" ;;       rum) curl -fsSLo /tmp/rum-install.sh https://raw.githubusercontent.com/getrum-sh/rum/a7a6d8f451b06fc292af126d1424492c21aa1b23/scripts/install.sh            && RUM_VERSION="$RUM_VERSION" sh /tmp/rum-install.sh            && rm /tmp/rum-install.sh            && rum -y install "$BENCH_PACKAGE" ;;       *) exit 2 ;;     esac
+ ---> Running in 33a25d7773f7
+Amazon Linux 2023 repository                     52 MB/s |  93 MB     00:01
+Last metadata expiration check: 0:00:12 ago on Tue Dec 15 11:31:31 2026.
+Dependencies resolved.
+================================================================================
+ Package        Architecture Version                     Repository        Size
+================================================================================
+Installing:
+ jq             aarch64      1.8.1-60.amzn2023           amazonlinux      208 k
+Installing dependencies:
+ oniguruma      aarch64      6.9.7.1-1.amzn2023.0.2      amazonlinux      213 k
+
+Transaction Summary
+================================================================================
+Install  2 Packages
+
+Total download size: 421 k
+Installed size: 1.5 M
+Downloading Packages:
+(1/2): jq-1.8.1-60.amzn2023.aarch64.rpm         1.7 MB/s | 208 kB     00:00
+(2/2): oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64 1.7 MB/s | 213 kB     00:00
+--------------------------------------------------------------------------------
+Total                                           621 kB/s | 421 kB     00:00
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1
+  Installing       : oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64               1/2
+  Installing       : jq-1.8.1-60.amzn2023.aarch64                           2/2
+  Running scriptlet: jq-1.8.1-60.amzn2023.aarch64                           2/2
+  Verifying        : jq-1.8.1-60.amzn2023.aarch64                           1/2
+  Verifying        : oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64               2/2
+
+Installed:
+  jq-1.8.1-60.amzn2023.aarch64     oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64
+
+Complete!
+ ---> Removed intermediate container 33a25d7773f7
+ ---> cb6f9498acd7
+Successfully built cb6f9498acd7
+Successfully tagged rum-bench-5383:dnf
+
+[3-rum]
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.144kB
+
+Step 1/6 : ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+Step 2/6 : FROM ${BASE_IMAGE}
+ ---> 3e7b0ffe7af4
+Step 3/6 : ARG BENCH_PACKAGE=jq
+ ---> Running in be33ca66a70b
+ ---> Removed intermediate container be33ca66a70b
+ ---> bfa536e5e828
+Step 4/6 : ARG PACKAGE_MANAGER=dnf
+ ---> Running in e5693eaaee6f
+ ---> Removed intermediate container e5693eaaee6f
+ ---> ef36acb9c330
+Step 5/6 : ARG RUM_VERSION=v0.1.0.11
+ ---> Running in 0e7761b72eaf
+ ---> Removed intermediate container 0e7761b72eaf
+ ---> 5170cc19d1f3
+Step 6/6 : RUN case "$PACKAGE_MANAGER" in       dnf) dnf -y install "$BENCH_PACKAGE" ;;       rum) curl -fsSLo /tmp/rum-install.sh https://raw.githubusercontent.com/getrum-sh/rum/a7a6d8f451b06fc292af126d1424492c21aa1b23/scripts/install.sh            && RUM_VERSION="$RUM_VERSION" sh /tmp/rum-install.sh            && rm /tmp/rum-install.sh            && rum -y install "$BENCH_PACKAGE" ;;       *) exit 2 ;;     esac
+ ---> Running in b952adeabe1f
+rum-install: arch=aarch64 era=el9; resolving release...
+rum-install: release is v0.1.0.11
+rum-install: downloading rum-0.1.0-aarch64-el9
+rum-install: checksum OK
+rum-install: verified rum 0.1.0 (v0.1.0.11)
+rum-install: successfully installed to /usr/local/bin/rum
+
+Installing 2 package(s):
+  + jq-1.8.1-60.amzn2023.aarch64
+  + oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64
+
+Total download size: 421.2 KiB
+✔ Complete!
+ ---> Removed intermediate container b952adeabe1f
+ ---> a5e5b16202d3
+Successfully built a5e5b16202d3
+Successfully tagged rum-bench-5383:rum
+
+[3-dnf]
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  6.144kB
+
+Step 1/6 : ARG BASE_IMAGE=public.ecr.aws/amazonlinux/amazonlinux:2023
+Step 2/6 : FROM ${BASE_IMAGE}
+ ---> 3e7b0ffe7af4
+Step 3/6 : ARG BENCH_PACKAGE=jq
+ ---> Running in 60e95951bd79
+ ---> Removed intermediate container 60e95951bd79
+ ---> 1e782836dc4f
+Step 4/6 : ARG PACKAGE_MANAGER=dnf
+ ---> Running in b44b2647fb69
+ ---> Removed intermediate container b44b2647fb69
+ ---> 111c4daafe77
+Step 5/6 : ARG RUM_VERSION=v0.1.0.11
+ ---> Running in 21defb3093ee
+ ---> Removed intermediate container 21defb3093ee
+ ---> f69dc79fa4d5
+Step 6/6 : RUN case "$PACKAGE_MANAGER" in       dnf) dnf -y install "$BENCH_PACKAGE" ;;       rum) curl -fsSLo /tmp/rum-install.sh https://raw.githubusercontent.com/getrum-sh/rum/a7a6d8f451b06fc292af126d1424492c21aa1b23/scripts/install.sh            && RUM_VERSION="$RUM_VERSION" sh /tmp/rum-install.sh            && rm /tmp/rum-install.sh            && rum -y install "$BENCH_PACKAGE" ;;       *) exit 2 ;;     esac
+ ---> Running in 4259a4d8ac07
+Amazon Linux 2023 repository                     52 MB/s |  93 MB     00:01
+Last metadata expiration check: 0:00:11 ago on Tue Dec 15 11:32:05 2026.
+Dependencies resolved.
+================================================================================
+ Package        Architecture Version                     Repository        Size
+================================================================================
+Installing:
+ jq             aarch64      1.8.1-60.amzn2023           amazonlinux      208 k
+Installing dependencies:
+ oniguruma      aarch64      6.9.7.1-1.amzn2023.0.2      amazonlinux      213 k
+
+Transaction Summary
+================================================================================
+Install  2 Packages
+
+Total download size: 421 k
+Installed size: 1.5 M
+Downloading Packages:
+(1/2): oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64 1.7 MB/s | 213 kB     00:00
+(2/2): jq-1.8.1-60.amzn2023.aarch64.rpm         1.7 MB/s | 208 kB     00:00
+--------------------------------------------------------------------------------
+Total                                           940 kB/s | 421 kB     00:00
+Running transaction check
+Transaction check succeeded.
+Running transaction test
+Transaction test succeeded.
+Running transaction
+  Preparing        :                                                        1/1
+  Installing       : oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64               1/2
+  Installing       : jq-1.8.1-60.amzn2023.aarch64                           2/2
+  Running scriptlet: jq-1.8.1-60.amzn2023.aarch64                           2/2
+  Verifying        : jq-1.8.1-60.amzn2023.aarch64                           1/2
+  Verifying        : oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64               2/2
+
+Installed:
+  jq-1.8.1-60.amzn2023.aarch64     oniguruma-6.9.7.1-1.amzn2023.0.2.aarch64
+
+Complete!
+ ---> Removed intermediate container 4259a4d8ac07
+ ---> c7cb3aae470b
+Successfully built c7cb3aae470b
+Successfully tagged rum-bench-5383:dnf

@@ -138,18 +138,24 @@ else
 fi
 
 tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
+staged=""
+elevate=""
+cleanup() {
+  if [ -n "$staged" ]; then
+    $elevate rm -f "$staged"
+  fi
+  rm -rf "$tmp"
+}
+trap cleanup EXIT
 asset_name="$(basename "$url")"
 downloaded="$tmp/$asset_name"
 
 echo "rum-install: downloading $asset_name"
 curl -fsSL -o "$downloaded" "$url"
-if [ -n "$SHA" ] && curl -fsSL -o "${downloaded}.sha256" "${url}.sha256" 2>/dev/null; then
-  ( cd "$tmp" && $SHA "$asset_name.sha256" >/dev/null ) \
-    && echo "rum-install: checksum OK" || err "checksum verification failed"
-else
-  echo "rum-install: (no checksum tool or .sha256; skipping verification)" >&2
-fi
+[ -n "$SHA" ] || err "sha256sum or shasum is required"
+curl -fsSL -o "${downloaded}.sha256" "${url}.sha256" || err "could not download checksum"
+( cd "$tmp" && $SHA "$asset_name.sha256" >/dev/null ) || err "checksum verification failed"
+echo "rum-install: checksum OK"
 
 if [ "$is_tarball" = "0" ]; then
   binary="$downloaded"
@@ -184,24 +190,22 @@ else
   chmod +x "$binary"
 fi
 
-# --- install (sudo only if needed) -------------------------------------------
-install_cmd="install -m 0755"
-if [ -w "$BINDIR" ] || [ "$(id -u)" = "0" ]; then
-  $install_cmd "$binary" "$BINDIR/rum"
-elif have sudo; then
+# Stage in the destination directory so verification works even on noexec /tmp
+# and a failed download or incompatible binary leaves any old copy in place.
+[ -d "$BINDIR" ] || err "install directory does not exist: $BINDIR"
+[ ! -d "$BINDIR/rum" ] || err "$BINDIR/rum is a directory"
+if [ ! -w "$BINDIR" ] && [ "$(id -u)" != "0" ]; then
+  have sudo || err "cannot write to $BINDIR; set RUM_BINDIR to a writable dir"
   echo "rum-install: installing to $BINDIR (needs sudo)"
-  sudo $install_cmd "$binary" "$BINDIR/rum"
-else
-  err "cannot write to $BINDIR and sudo is unavailable; set RUM_BINDIR to a writable dir"
+  elevate=sudo
 fi
-
-# --- verification & dynamic linker smoke test --------------------------------
-if ! ver="$("$BINDIR/rum" --version 2>&1)"; then
-  echo "rum-install: error: installed binary failed verification or dynamic linker checks:" >&2
-  echo "$ver" >&2
-  rm -f "$BINDIR/rum"
-  exit 1
+staged=$($elevate mktemp "$BINDIR/.rum.XXXXXX")
+$elevate install -m 0755 "$binary" "$staged"
+if ! ver="$("$staged" --version 2>&1)"; then
+  err "downloaded binary failed to run: $ver"
 fi
+$elevate mv -f "$staged" "$BINDIR/rum"
+staged=""
 
 echo "rum-install: verified $ver"
 echo "rum-install: successfully installed to $BINDIR/rum"

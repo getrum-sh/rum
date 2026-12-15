@@ -1,6 +1,6 @@
 //! Shared helper: load config and sync all enabled repos into one package list.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::time::Instant;
 
 use rum_repo::{Http, RepoMetadata, SyncOptions};
@@ -22,6 +22,7 @@ pub struct Synced {
     /// repo id -> HTTP client honouring that repo's TLS settings (for
     /// downloading packages, e.g. from mutual-TLS RHUI repos).
     pub clients: HashMap<String, Http>,
+    pub signature_repos: HashSet<String>,
     pub elapsed: std::time::Duration,
 }
 
@@ -51,6 +52,14 @@ pub fn sync_enabled(force_refresh: bool) -> anyhow::Result<Synced> {
     let config = sys::load_config()?;
 
     let enabled = config.enabled_repos();
+    if let Some(repo) = enabled.iter().find(|repo| repo.repo_gpgcheck) {
+        return Err(rum_repo::RepoError::SignedMetadataUnsupported(repo.id.clone()).into());
+    }
+    let signature_repos = enabled
+        .iter()
+        .filter(|repo| repo.gpgcheck)
+        .map(|repo| repo.id.clone())
+        .collect();
 
     // Per-repo HTTP clients (carry TLS client certs for mutual-TLS repos).
     let mut clients = HashMap::new();
@@ -114,6 +123,7 @@ pub fn sync_enabled(force_refresh: bool) -> anyhow::Result<Synced> {
         repos,
         base_urls,
         clients,
+        signature_repos,
         elapsed,
     })
 }

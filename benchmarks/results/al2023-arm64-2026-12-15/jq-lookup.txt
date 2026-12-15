@@ -1,0 +1,1 @@
+jq.aarch64 1.8.1-60.amzn2023 amazonlinux

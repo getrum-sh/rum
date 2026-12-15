@@ -46,10 +46,10 @@ Instead, please report it through one of the following private channels:
 
 ---
 
-## Security Architecture & Scope
+## Package and repository verification
 
-`rum` enforces several layers of security defense:
+RUM checks the hashes of downloaded RPM payloads and referenced metadata against the repository's metadata. TLS verification follows repository configuration. Signed repository metadata (`repo_gpgcheck=1`) is unsupported. Current source builds stop before using a configured repository that requires it.
 
-- **Cryptographic Verification**: All repository metadata (`repomd.xml`, `primary.xml`) and RPM payload packages are validated against cryptographic checksums (SHA-256 / SHA-384) before installation. Corrupted or altered payloads are rejected before staging.
-- **Memory Safety**: `rum`'s network transport, XML parsing, binary indexing, and SAT solver algorithms are written in 100% memory-safe Rust, preventing buffer overflows, use-after-free, and related memory corruption classes common in legacy C/C++ utilities.
-- **Transactional Isolation**: Actual RPM header insertion, scriptlet execution, and rpmdb mutations are committed through system `librpm`, ensuring standard SELinux policies, audit trails, and file contexts are respected.
+Current source builds call `rpmkeys` before changing installed packages when their repository sets `gpgcheck=1`. The system RPM keyring needs the administrator-approved signing key. RUM does not import keys automatically. Releases through `v0.1.0.11` did not enforce repository GPG policy. Use those releases for queries in disposable environments.
+
+RPM handles package transactions and executes RPM scriptlets. Use a disposable container or VM to evaluate transaction behavior. The integration test covers unsigned packages, key trust, and rejection of repositories that require signed metadata. [RPM integration test](tests/integration/erase.sh)

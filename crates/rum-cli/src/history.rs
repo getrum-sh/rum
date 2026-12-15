@@ -79,7 +79,10 @@ pub fn record_transaction(
     let path = history_path();
     if let Some(parent) = path.parent() {
         if let Err(e) = std::fs::create_dir_all(parent) {
-            tracing::warn!("could not create history directory {}: {e}", parent.display());
+            tracing::warn!(
+                "could not create history directory {}: {e}",
+                parent.display()
+            );
             return;
         }
     }
@@ -183,7 +186,10 @@ pub fn to_json_line(tx: &TransactionRecord) -> String {
     let mut s = String::new();
     s.push('{');
     s.push_str(&format!("\"id\":{},", tx.id));
-    s.push_str(&format!("\"timestamp\":\"{}\",", escape_json(&tx.timestamp)));
+    s.push_str(&format!(
+        "\"timestamp\":\"{}\",",
+        escape_json(&tx.timestamp)
+    ));
     s.push_str(&format!("\"command\":\"{}\",", escape_json(&tx.command)));
     s.push_str(&format!("\"action\":\"{}\",", escape_json(&tx.action)));
     s.push_str("\"requested\":[");

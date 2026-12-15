@@ -30,9 +30,15 @@ erase_all() {
 }
 SERVER_PID=""
 STASH_DIR=""
+TEST_KEY_ID=""
 cleanup() {
   [ -n "$SERVER_PID" ] && kill "$SERVER_PID" 2>/dev/null || true
-  erase_all "${PFX}-consumer" "${PFX}-base" "${PFX}-winner" "${PFX}-altbase" "${PFX}-upg" "${PFX}-obs" "${PFX}-old"
+  erase_all "${PFX}-consumer" "${PFX}-base" "${PFX}-winner" "${PFX}-altbase" "${PFX}-upg" "${PFX}-obs" "${PFX}-old" "${PFX}-signed"
+  [ -z "$TEST_KEY_ID" ] || erase_all "gpg-pubkey-$TEST_KEY_ID"
+  if [ -d "$WORK/signing-home" ]; then
+    GNUPGHOME="$WORK/signing-home" gpgconf --kill gpg-agent 2>/dev/null || true
+    rm -rf "$WORK/signing-home"
+  fi
   $SUDO rm -f "/etc/yum.repos.d/${PFX}test.repo"
   if [ -n "$STASH_DIR" ] && [ -d "$STASH_DIR" ]; then
     for f in "$STASH_DIR"/*.repo; do
@@ -113,7 +119,7 @@ gpgcheck=0
 EOF
 
 # Serve the repo over HTTP (rum fetches via its HTTP client, like a real repo).
-(cd "$REPO" && python3 -m http.server "$PORT" >/dev/null 2>&1) &
+(cd "$REPO" && exec python3 -m http.server --bind 127.0.0.1 "$PORT" >/dev/null 2>&1) &
 SERVER_PID=$!
 sleep 1
 kill -0 "$SERVER_PID" 2>/dev/null || fail "http server failed to start on port $PORT"
@@ -176,4 +182,58 @@ rpm -q "${PFX}-obs" >/dev/null || fail "obs was not installed (C)"
 rpm -q "${PFX}-old" >/dev/null 2>&1 && fail "obsoleted old was not erased by upgrade (C)"
 pass "upgrade-all: version upgrade + obsoletes erase-cascade both verified"
 
-echo "== all erase-aware resolution checks passed =="
+# The same package is rejected unsigned, rejected with an unknown signing key,
+# and accepted after an administrator imports that key.
+repo_file="/etc/yum.repos.d/${PFX}test.repo"
+build_rpm "${PFX}-signed" ""
+unsigned="$WORK/rpms/${PFX}-signed-1-1.noarch.rpm"
+printf 'gpgcheck=1\n' | $SUDO tee -a "$repo_file" >/dev/null
+publish "${PFX}-signed"
+
+expect_signature_failure() {
+  local out
+  if out=$("$@" 2>&1); then
+    fail "a package without a trusted signature was accepted"
+  fi
+  grep -q 'RPM signature verification failed' <<<"$out" || fail "$out"
+  if rpm -q "${PFX}-signed" >/dev/null 2>&1; then
+    fail "unverified package changed the RPM database"
+  fi
+}
+
+expect_signature_failure $SUDO "$RUM" install -y "${PFX}-signed"
+expect_signature_failure $SUDO env RUM_USE_RPM_BINARY=1 "$RUM" install -y "${PFX}-signed"
+pass "native and fallback installs reject an unsigned RPM when gpgcheck=1"
+
+if command -v rpmsign >/dev/null && command -v gpg >/dev/null && command -v gpg-agent >/dev/null; then
+  export GNUPGHOME="$WORK/signing-home"
+  mkdir -m 700 "$GNUPGHOME"
+  gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key \
+    'RUM integration test' rsa2048 sign 1d || fail "could not generate a disposable signing key"
+  fingerprint=$(gpg --batch --with-colons --list-keys | awk -F: '$1 == "fpr" {print $10; exit}')
+  [ -n "$fingerprint" ] || fail "could not read the signing key fingerprint"
+  rpmsign --define "_gpg_name $fingerprint" --define "_gpg_path $GNUPGHOME" \
+    --define "_gpg_digest_algo sha256" --addsign "$unsigned" || fail "could not sign the test RPM"
+  publish "${PFX}-signed"
+  expect_signature_failure $SUDO "$RUM" install -y "${PFX}-signed"
+  gpg --batch --armor --export "$fingerprint" >"$WORK/signing-key.asc" || fail "could not export public key"
+  key_id=${fingerprint: -8}
+  TEST_KEY_ID=${key_id,,}
+  $SUDO rpmkeys --import "$WORK/signing-key.asc" || fail "could not import public key"
+  $SUDO "$RUM" install -y "${PFX}-signed" >/dev/null || fail "trusted RPM install failed"
+  rpm -q "${PFX}-signed" >/dev/null || fail "trusted RPM was not installed"
+  pass "install rejects an unknown signing key and accepts the same RPM after key import"
+else
+  [ "${RUM_REQUIRE_SIGNING_TEST:-0}" = 0 ] || fail "signing tests require rpmsign, gpg and gpg-agent"
+  echo "SKIP: rpmsign, gpg and gpg-agent are required for the signed RPM cases"
+fi
+
+printf 'repo_gpgcheck=1\n' | $SUDO tee -a "$repo_file" >/dev/null
+# A cache from before the policy changed must also be rejected.
+if out=$($SUDO "$RUM" search "${PFX}-signed" 2>&1); then
+  fail "query read a repository with unsupported signed metadata"
+fi
+grep -q 'requires signed metadata' <<<"$out" || fail "$out"
+pass "metadata verification requirement rejects even a warm cache"
+
+echo "== RPM integration checks completed =="

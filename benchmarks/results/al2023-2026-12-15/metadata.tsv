@@ -1,0 +1,13 @@
+run	manager	operation	seconds	max_rss_kib
+1	dnf	makecache	160.692031	647000
+1	dnf	list-available	11.693050	144704
+1	rum	makecache	16.113847	116516
+1	rum	list-available	0.647843	56568
+2	rum	makecache	17.300861	116728
+2	rum	list-available	0.829326	56688
+2	dnf	makecache	183.211392	638820
+2	dnf	list-available	11.486326	144884
+3	dnf	makecache	166.263759	638924
+3	dnf	list-available	10.784187	144852
+3	rum	makecache	14.672457	116388
+3	rum	list-available	0.687527	56440

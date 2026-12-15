@@ -1,0 +1,54 @@
+
+[1-dnf-cold.stdout]
+Amazon Linux 2023 repository                     51 MB/s |  93 MB     00:01
+Last metadata expiration check: 0:00:11 ago on Tue Dec 15 11:29:58 2026.
+Metadata cache created.
+
+[1-rum-cold.stdout]
+amazonlinux                  41637 packages (refreshed)
+
+Metadata cache created for 1 repo(s) in 1.61s.
+
+[2-dnf-cold.stdout]
+Amazon Linux 2023 repository                     54 MB/s |  93 MB     00:01
+Last metadata expiration check: 0:00:11 ago on Tue Dec 15 11:30:14 2026.
+Metadata cache created.
+
+[2-rum-cold.stdout]
+amazonlinux                  41637 packages (refreshed)
+
+Metadata cache created for 1 repo(s) in 1.33s.
+
+[3-dnf-cold.stdout]
+Amazon Linux 2023 repository                     48 MB/s |  93 MB     00:01
+Last metadata expiration check: 0:00:12 ago on Tue Dec 15 11:30:27 2026.
+Metadata cache created.
+
+[3-rum-cold.stdout]
+amazonlinux                  41637 packages (refreshed)
+
+Metadata cache created for 1 repo(s) in 1.61s.
+
+[1-dnf-warm.stdout]
+Available Packages
+jq.aarch64                     1.8.1-60.amzn2023                     amazonlinux
+
+[1-rum-warm.stdout]
+Available Packages
+jq.aarch64            1.8.1-60.amzn2023  amazonlinux
+
+[2-dnf-warm.stdout]
+Available Packages
+jq.aarch64                     1.8.1-60.amzn2023                     amazonlinux
+
+[2-rum-warm.stdout]
+Available Packages
+jq.aarch64            1.8.1-60.amzn2023  amazonlinux
+
+[3-dnf-warm.stdout]
+Available Packages
+jq.aarch64                     1.8.1-60.amzn2023                     amazonlinux
+
+[3-rum-warm.stdout]
+Available Packages
+jq.aarch64            1.8.1-60.amzn2023  amazonlinux

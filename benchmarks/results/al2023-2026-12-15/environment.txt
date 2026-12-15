@@ -1,0 +1,26 @@
+kernel: Linux x86_64
+NAME="Amazon Linux"
+VERSION="2023"
+ID="amzn"
+ID_LIKE="fedora"
+VERSION_ID="2023"
+PLATFORM_ID="platform:al2023"
+PRETTY_NAME="Amazon Linux 2023.12.20261204"
+ANSI_COLOR="0;33"
+CPE_NAME="cpe:2.3:o:amazon:amazon_linux:2023"
+HOME_URL="https://aws.amazon.com/linux/amazon-linux-2023/"
+DOCUMENTATION_URL="https://docs.aws.amazon.com/linux/"
+SUPPORT_URL="https://aws.amazon.com/premiumsupport/"
+BUG_REPORT_URL="https://github.com/amazonlinux/amazon-linux-2023"
+VENDOR_NAME="AWS"
+VENDOR_URL="https://aws.amazon.com/"
+SUPPORT_END="2029-06-30"
+RPM version 4.16.1.3
+rum 0.1.0 (v0.1.0.11)
+4.14.0
+  Installed: dnf-0:4.14.0-1.amzn2023.0.9.noarch at Thu Dec  3 22:23:30 2026
+  Built    : Amazon Linux at Sat Oct  3 23:19:36 2026
+
+  Installed: rpm-0:4.16.1.3-29.amzn2023.0.10.x86_64 at Thu Dec  3 22:23:29 2026
+  Built    : Amazon Linux at Tue Nov 10 19:52:18 2026
+package: jq

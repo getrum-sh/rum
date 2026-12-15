@@ -5,8 +5,7 @@
 //! natively through librpm (`rpmtsRun`) via [`rum_rpm::Transaction`]; otherwise
 //! (or when `RUM_USE_RPM_BINARY=1`) it shells out to `sudo rpm -U`. Either way
 //! rpm performs its own dependency/conflict check and ordering before writing
-//! the rpmdb, so a resolver mistake fails cleanly rather than corrupting the
-//! system.
+//! the rpmdb.
 
 use std::path::PathBuf;
 
@@ -57,7 +56,11 @@ pub fn execute_transaction(
     }
 
     if !upgrading.is_empty() {
-        println!("\n{} {} package(s):", crate::ui::bold_cyan("Upgrading"), upgrading.len());
+        println!(
+            "\n{} {} package(s):",
+            crate::ui::bold_cyan("Upgrading"),
+            upgrading.len()
+        );
         for n in &upgrading {
             println!("  {} {n}", crate::ui::cyan("▲"));
         }
@@ -69,7 +72,11 @@ pub fn execute_transaction(
         } else {
             "Installing"
         };
-        println!("\n{} {} package(s):", crate::ui::bold_green(label), installing.len());
+        println!(
+            "\n{} {} package(s):",
+            crate::ui::bold_green(label),
+            installing.len()
+        );
         for n in &installing {
             println!("  {} {n}", crate::ui::green("+"));
         }
@@ -128,6 +135,7 @@ pub fn execute_transaction(
     // Download into rum's package cache, then commit.
     let pkgdir = sys::effective_cachedir("/var/cache/rum").join("packages");
     let fetched = download::fetch(resolution, &pkgdir)?;
+    verify_package_signatures(&fetched.signature_files)?;
     commit_install(&fetched.files, &prunes, &installonly_files, nodocs)?;
 
     let mut altered = Vec::new();
@@ -138,9 +146,9 @@ pub fn execute_transaction(
         } else {
             crate::history::PackageState::Installed
         };
-        let is_explicit = targets.iter().any(|t| {
-            t == &p.name || t == &p.nevra() || t == &format!("{}.{}", p.name, p.arch)
-        });
+        let is_explicit = targets
+            .iter()
+            .any(|t| t == &p.name || t == &p.nevra() || t == &format!("{}.{}", p.name, p.arch));
         altered.push(crate::history::AlteredPackage {
             nevra: p.nevra(),
             state,
@@ -159,6 +167,30 @@ pub fn execute_transaction(
     let action_label = if is_upgrade { "Upgrade" } else { "Install" };
     crate::history::record_transaction(&cmd_line, action_label, targets, altered);
 
+    Ok(())
+}
+
+fn verify_package_signatures(files: &[PathBuf]) -> anyhow::Result<()> {
+    // Require both digests and signatures using RPM's installed keyring.
+    // Its default verification policy can accept an unsigned package.
+    // Keep each batch below the process exit-status limit for failed files.
+    for batch in files.chunks(64) {
+        let result = std::process::Command::new("rpmkeys")
+            .args(["--define", "_pkgverify_level all", "--checksig", "--"])
+            .args(batch)
+            .output()
+            .map_err(|e| {
+                anyhow::anyhow!("cannot launch rpmkeys for package signature verification: {e}")
+            })?;
+        if !result.status.success() {
+            anyhow::bail!(
+                "RPM signature verification failed ({}):\n{}{}",
+                result.status,
+                String::from_utf8_lossy(&result.stdout),
+                String::from_utf8_lossy(&result.stderr)
+            );
+        }
+    }
     Ok(())
 }
 

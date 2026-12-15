@@ -1,0 +1,1 @@
+linux/aarch64 4 vCPUs 8308019200 bytes RAM

@@ -73,7 +73,7 @@ enum Command {
         disabled: bool,
     },
 
-    /// List packages (installed / available). [planned]
+    /// List packages (installed / available).
     List {
         /// What to list: installed, available, or all.
         #[arg(default_value = "all")]
@@ -82,16 +82,16 @@ enum Command {
         patterns: Vec<String>,
     },
 
-    /// Show detailed information about a package. [planned]
+    /// Show detailed information about a package.
     Info { packages: Vec<String> },
 
-    /// Search package metadata by keyword. [planned]
+    /// Search package metadata by keyword.
     Search { terms: Vec<String> },
 
-    /// Find which package provides a file or capability. [planned]
+    /// Find which package provides a file or capability.
     Provides { spec: String },
 
-    /// Check for available updates without installing. [planned]
+    /// Check for available updates without installing.
     #[command(name = "check-update")]
     CheckUpdate { packages: Vec<String> },
 
@@ -106,13 +106,13 @@ enum Command {
         destdir: String,
     },
 
-    /// Refresh and cache repository metadata (like `dnf makecache`). [planned]
+    /// Refresh and cache repository metadata (like `dnf makecache`).
     Makecache,
 
-    /// Install packages. [planned: solve now, commit via librpm later]
+    /// Install packages.
     Install { packages: Vec<String> },
 
-    /// Remove packages. [planned]
+    /// Remove packages.
     Remove { packages: Vec<String> },
 
     /// Manage package groups / environments (like `dnf group`).
@@ -125,7 +125,7 @@ enum Command {
     #[command(alias = "update")]
     Upgrade { packages: Vec<String> },
 
-    /// Clean cached data (like `dnf clean`). [planned]
+    /// Clean cached data (like `dnf clean`).
     Clean {
         /// What to clean: all, metadata, packages.
         #[arg(default_value = "all")]
